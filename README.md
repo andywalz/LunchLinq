@@ -34,9 +34,32 @@ Parsing lives in [lambda/menu.js](lambda/menu.js). Main entrees are read from ev
 lunch plan except ones matching `/allergen/i` (the "Top 9 Allergen Free" menu), which
 still shows on screen.
 
-Config via environment variables (defaults are for this school):
+### Bot protection and caching
+
+LINQ's API sits behind bot protection that returns **403** to anything that doesn't
+look like a browser (including an honest `LunchLinq-Alexa-Skill/1.0` User-Agent), so
+[lambda/menu.js](lambda/menu.js) sends a browser User-Agent. This could stop working
+if LINQ tightens their rules. If it does, the skill keeps answering from its cache
+(see below) and you'll see `LINQ API returned HTTP 403` in the CloudWatch logs.
+
+To keep requests to a minimum, menus are fetched **a whole month at a time** and
+cached per month ([lambda/cache.js](lambda/cache.js)):
+
+- in memory, for as long as the Lambda container stays warm
+- in **S3**, so the cache survives cold starts. Alexa-hosted skills come with a bucket
+  (`S3_PERSISTENCE_BUCKET`) that the code picks up automatically, with no setup needed.
+
+Each month is re-fetched after `CACHE_TTL_HOURS` (default 720 = 30 days). In practice
+that's about one request per month, or two when a "this week" or look-ahead crosses into
+the next month. If a refresh fails, the old copy is served. The tradeoff: if the
+district swaps an entree mid-month, the skill won't notice until the next refresh. Set
+`CACHE_TTL_HOURS=168` for weekly refreshes if that becomes a problem.
+
+### Config
+
+Environment variables (defaults are for this school):
 `LINQ_BUILDING_ID`, `LINQ_DISTRICT_ID`, `SCHOOL_TIME_ZONE` (default `America/Chicago`),
-`SKIP_PLAN_PATTERN`.
+`SKIP_PLAN_PATTERN`, `CACHE_TTL_HOURS`, `LINQ_USER_AGENT`.
 
 ## Layout
 
@@ -44,6 +67,7 @@ Config via environment variables (defaults are for this school):
 lambda/            skill code (Node.js, ask-sdk-core)
   index.js         intent handlers, speech, APL directives
   menu.js          LINQ API client + parser
+  cache.js         monthly cache (memory + S3)
   apl/menu.json    Echo Show screen: one day
   apl/week.json    Echo Show screen: Mon–Fri
 skill-package/     skill manifest + interaction model (ASK CLI format)
@@ -71,7 +95,7 @@ then the skill works on your devices in "development" mode without ever being pu
 3. **Build → Interfaces**: turn on **Alexa Presentation Language** (check Echo Show
    device types), **Save**.
 4. **Code** tab: replace `index.js` and `package.json` with the ones in `lambda/`,
-   add `menu.js`, create an `apl/` folder with `menu.json` and `week.json`. **Deploy**.
+   add `menu.js` and `cache.js`, create an `apl/` folder with `menu.json` and `week.json`. **Deploy**.
 5. **Test** tab: set testing to **Development**, then type "open school lunch".
    Your Echo devices on that account can now use it too.
 

@@ -12,7 +12,8 @@ const live = process.argv.includes('--live');
 
 if (!live) {
   const fixture = require('./fixture.json');
-  menu.fetchMenus = async () => fixture;
+  var fetchCalls = [];
+  menu.fetchMenus = async (start, end) => (fetchCalls.push(`${start}..${end}`), fixture);
   menu.todayIso = () => '2026-12-11'; // pretend today is Friday Dec 11, 2026
 }
 const skill = require(path.join(lambdaDir, 'index.js'));
@@ -91,6 +92,24 @@ const speech = (r) => r.outputSpeech.ssml;
 
   assert.strictEqual(menu.isoWeekMonday(2026, 50), '2026-12-07');
   assert.strictEqual(menu.mondayOf('2026-12-11'), '2026-12-07');
+
+  // Monthly cache: every request above was in December -> exactly one API call, for the whole month
+  console.log('API calls:   ', fetchCalls.join(', '));
+  assert.deepStrictEqual(fetchCalls, ['2026-12-01..2026-12-31']);
+  // A range crossing into January fetches January once, December stays cached
+  await menu.getRange({ startIso: '2026-12-28', endIso: '2027-01-01' });
+  assert.deepStrictEqual(fetchCalls, ['2026-12-01..2026-12-31', '2027-01-01..2027-01-31']);
+
+  // TTL expiry + stale fallback
+  const cache = require(path.join(lambdaDir, 'cache.js'));
+  let n = 0;
+  const t0 = 1e12, ttl = 1000;
+  assert.strictEqual(await cache.getOrFetch('k', ttl, async () => ++n, t0), 1);
+  assert.strictEqual(await cache.getOrFetch('k', ttl, async () => ++n, t0 + 500), 1, 'fresh -> cached');
+  assert.strictEqual(await cache.getOrFetch('k', ttl, async () => ++n, t0 + 2000), 2, 'expired -> refetch');
+  const stale = await cache.getOrFetch('k', ttl, async () => { throw new Error('403'); }, t0 + 9000);
+  assert.strictEqual(stale, 2, 'refresh failure -> serve stale');
+  await assert.rejects(cache.getOrFetch('nope', ttl, async () => { throw new Error('403'); }));
 
   console.log('\nAll tests passed.');
 })().catch((e) => {

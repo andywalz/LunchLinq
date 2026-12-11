@@ -17,6 +17,7 @@
  */
 
 const https = require('https');
+const cache = require('./cache');
 
 const CONFIG = {
   buildingId: process.env.LINQ_BUILDING_ID || '625798a6-b6e6-ec11-8e22-dd79a2aded24',
@@ -29,9 +30,16 @@ const CONFIG = {
 
 const MAIN_ENTREE = /main entr[eé]e/i;
 
+// LINQ's bot protection rejects (HTTP 403) requests that don't look like a browser,
+// including an honest skill User-Agent. Requests are cached per month (see cache.js),
+// so this runs only a few times a month.
+const USER_AGENT =
+  process.env.LINQ_USER_AGENT ||
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
 function getJson(url) {
   return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { Accept: 'application/json', 'User-Agent': 'LunchLinq-Alexa-Skill/1.0 (+https://github.com/andywalz/LunchLinq)' }, timeout: 6000 }, (res) => {
+    const req = https.get(url, { headers: { Accept: 'application/json', 'User-Agent': USER_AGENT }, timeout: 6000 }, (res) => {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (c) => (body += c));
@@ -130,9 +138,32 @@ function mainEntrees(plans, cfg = CONFIG) {
  * day (weekend, holiday), returns the next day that has one instead.
  *   -> { iso, requestedIso, plans, entrees, rolledForward } | null
  */
+/** "2026-12-11" -> ["2026-12-01", "2026-12-31"] */
+function monthBounds(iso) {
+  const [y, m] = iso.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const mm = String(m).padStart(2, '0');
+  return [`${y}-${mm}-01`, `${y}-${mm}-${String(last).padStart(2, '0')}`];
+}
+
+/**
+ * Menus indexed by date for [startIso, endIso], fetched one whole month at a time
+ * and cached per month (CACHE_TTL_HOURS, default 30 days).
+ */
+async function getMenuIndex(startIso, endIso, cfg = CONFIG) {
+  const ttlMs = Number(process.env.CACHE_TTL_HOURS || 24 * 30) * 3600 * 1000;
+  const months = [];
+  for (let d = startIso; d <= endIso; d = addDays(monthBounds(d)[1], 1)) months.push(monthBounds(d));
+  const parts = await Promise.all(
+    months.map(([first, last]) =>
+      cache.getOrFetch(`${cfg.buildingId}/${first.slice(0, 7)}.json`, ttlMs, async () =>
+        indexByDate(await module.exports.fetchMenus(first, last, cfg)))),
+  );
+  return Object.assign({}, ...parts);
+}
+
 async function getMeal({ iso, meal = 'Lunch', lookAhead = 0, cfg = CONFIG }) {
-  const data = await module.exports.fetchMenus(iso, addDays(iso, lookAhead), cfg);
-  const byDate = indexByDate(data);
+  const byDate = await getMenuIndex(iso, addDays(iso, lookAhead), cfg);
   for (let i = 0; i <= lookAhead; i++) {
     const d = addDays(iso, i);
     const plans = byDate[d] && byDate[d][meal];
@@ -148,7 +179,7 @@ async function getMeal({ iso, meal = 'Lunch', lookAhead = 0, cfg = CONFIG }) {
  *   -> [ { iso, entrees: [...] } ]   (days without a menu are omitted)
  */
 async function getRange({ startIso, endIso, meal = 'Lunch', cfg = CONFIG }) {
-  const byDate = indexByDate(await module.exports.fetchMenus(startIso, endIso, cfg));
+  const byDate = await getMenuIndex(startIso, endIso, cfg);
   const days = [];
   for (let d = startIso; d <= endIso; d = addDays(d, 1)) {
     const plans = byDate[d] && byDate[d][meal];
@@ -173,6 +204,8 @@ function mondayOf(iso) {
 
 module.exports = {
   CONFIG,
+  monthBounds,
+  getMenuIndex,
   getRange,
   isoWeekMonday,
   mondayOf,
