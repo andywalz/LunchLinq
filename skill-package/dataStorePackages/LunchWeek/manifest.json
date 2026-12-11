@@ -1,0 +1,29 @@
+{
+  "packageVersion": "1.0",
+  "packageType": "APL_PACKAGE",
+  "publishingInformation": {
+    "schemaVersion": "1.0",
+    "locales": {
+      "en-US": [
+        {
+          "targetViewport": "WIDGET_M",
+          "metadata": {
+            "name": "Lunch This Week",
+            "description": "Main entrees for each school day this week.",
+            "keywords": ["school", "lunch", "menu"],
+            "iconUri": "https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/widget-icon.png",
+            "previews": ["https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/widget-preview.png"]
+          }
+        }
+      ]
+    }
+  },
+  "manifest": {
+    "id": "LunchWeek",
+    "version": "1.0.0",
+    "installStateChanges": "INFORM",
+    "updateStateChanges": "INFORM",
+    "presentationDefinitions": [{ "url": "presentations/default.tpl" }],
+    "appliesTo": "${location == 'FAVORITE'}"
+  }
+}

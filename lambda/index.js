@@ -2,6 +2,7 @@
 
 const Alexa = require('ask-sdk-core');
 const menu = require('./menu');
+const widget = require('./widget');
 const menuDocument = require('./apl/menu.json');
 const weekDocument = require('./apl/week.json');
 
@@ -214,12 +215,56 @@ const GetWeekIntentHandler = {
   canHandle: (h) =>
     Alexa.getRequestType(h.requestEnvelope) === 'IntentRequest' &&
     Alexa.getIntentName(h.requestEnvelope) === 'GetWeekIntent',
+  // On Sat/Sun "this week" means the upcoming school week.
+  handle: (h) => answerWeek(h, { meal: resolveMeal(h), mondayIso: widget.widgetMonday(menu.todayIso()) }),
+};
+
+// ---------- Echo Show widget (skill-package/dataStorePackages/LunchWeek) ----------
+
+/** Tapping the widget opens the skill with this week's menu. */
+const WidgetTapHandler = {
+  canHandle: (h) =>
+    Alexa.getRequestType(h.requestEnvelope) === 'Alexa.Presentation.APL.UserEvent' &&
+    (h.requestEnvelope.request.arguments || [])[0] === 'openWeek',
+  handle: (h) => answerWeek(h, { meal: 'Lunch', mondayIso: widget.widgetMonday(menu.todayIso()) }),
+};
+
+/**
+ * Widget lifecycle (UsagesInstalled / UsagesRemoved / UpdateRequest / InstallationError)
+ * and DataStore delivery errors. The data push itself happens in the interceptors below.
+ */
+const DataStoreRequestHandler = {
+  canHandle: (h) => Alexa.getRequestType(h.requestEnvelope).startsWith('Alexa.DataStore'),
   handle: (h) => {
-    const today = menu.todayIso();
-    const dow = new Date(`${today}T12:00:00Z`).getUTCDay();
-    // On Sat/Sun "this week" means the upcoming school week.
-    const monday = dow === 0 || dow === 6 ? menu.mondayOf(menu.addDays(today, 2)) : menu.mondayOf(today);
-    return answerWeek(h, { meal: resolveMeal(h), mondayIso: monday });
+    const r = h.requestEnvelope.request;
+    if (/Error/.test(r.type)) console.warn('DataStore error', JSON.stringify(r));
+    else console.info('Widget lifecycle', r.type, r.packageId || (r.payload && r.payload.packageId));
+    return h.responseBuilder.getResponse();
+  },
+};
+
+const REFRESH_ON = new Set([
+  'LaunchRequest',
+  'IntentRequest',
+  'Alexa.Presentation.APL.UserEvent',
+  'Alexa.DataStore.PackageManager.UsagesInstalled',
+  'Alexa.DataStore.PackageManager.UpdateRequest',
+]);
+
+/** Starts the widget refresh in parallel with handling the request... */
+const StartWidgetRefresh = {
+  process(h) {
+    if (REFRESH_ON.has(Alexa.getRequestType(h.requestEnvelope))) {
+      h.attributesManager.getRequestAttributes().widgetRefresh = widget.refresh(h.requestEnvelope);
+    }
+  },
+};
+
+/** ...and waits for it before responding (Lambda freezes once the response is returned). */
+const FinishWidgetRefresh = {
+  async process(h) {
+    const pending = h.attributesManager.getRequestAttributes().widgetRefresh;
+    if (pending) console.info('Widget refresh:', await pending);
   },
 };
 
@@ -270,11 +315,15 @@ exports.handler = Alexa.SkillBuilders.custom()
     LaunchRequestHandler,
     GetMenuIntentHandler,
     GetWeekIntentHandler,
+    WidgetTapHandler,
+    DataStoreRequestHandler,
     HelpIntentHandler,
     CancelAndStopIntentHandler,
     FallbackIntentHandler,
     SessionEndedRequestHandler,
   )
+  .addRequestInterceptors(StartWidgetRefresh)
+  .addResponseInterceptors(FinishWidgetRefresh)
   .addErrorHandlers(ErrorHandler)
   .withCustomUserAgent('lunchlinq/1.0')
   .lambda();

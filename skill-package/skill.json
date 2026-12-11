@@ -11,17 +11,44 @@
             "Alexa, ask school lunch what's for lunch tomorrow",
             "Alexa, ask school lunch what's for breakfast on Monday"
           ],
-          "keywords": ["school", "lunch", "menu"]
+          "keywords": [
+            "school",
+            "lunch",
+            "menu"
+          ]
         }
       },
       "isAvailableWorldwide": false,
-      "distributionCountries": ["US"],
+      "distributionCountries": [
+        "US"
+      ],
       "testingInstructions": "Private family skill.",
       "category": "EDUCATION_AND_REFERENCE"
     },
     "apis": {
       "custom": {
-        "interfaces": [{ "type": "ALEXA_PRESENTATION_APL" }]
+        "interfaces": [
+          {
+            "type": "ALEXA_PRESENTATION_APL"
+          },
+          {
+            "type": "ALEXA_DATASTORE_PACKAGEMANAGER",
+            "packages": [
+              {
+                "id": "LunchWeek"
+              }
+            ]
+          },
+          {
+            "type": "ALEXA_EXTENSION",
+            "autoInitializedExtensions": [],
+            "requestedExtensions": [
+              {
+                "uri": "alexaext:datastore:10"
+              }
+            ]
+          }
+        ]
       }
     },
     "manifestVersion": "1.0"

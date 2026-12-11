@@ -1,0 +1,132 @@
+{
+  "type": "APL",
+  "version": "2023.3",
+  "theme": "light",
+  "extensions": [{ "name": "DataStore", "uri": "alexaext:datastore:10" }],
+  "settings": {
+    "DataStore": {
+      "dataBindings": [
+        { "namespace": "lunchlinq", "key": "week", "dataBindingName": "LW", "dataType": "OBJECT" }
+      ]
+    }
+  },
+  "layouts": {
+    "DayRow": {
+      "parameters": ["d", "todayYmd"],
+      "items": [
+        {
+          "type": "Frame",
+          "grow": 1,
+          "width": "100%",
+          "borderRadius": "10dp",
+          "backgroundColor": "${d.ymd == todayYmd ? '#dcefef' : 'transparent'}",
+          "borderWidth": "${d.ymd == todayYmd ? 2 : 0}",
+          "borderColor": "#316e76",
+          "items": [
+            {
+              "type": "Container",
+              "direction": "row",
+              "alignItems": "center",
+              "height": "100%",
+              "paddingLeft": "10dp",
+              "paddingRight": "10dp",
+              "items": [
+                {
+                  "type": "Container",
+                  "width": "52dp",
+                  "alignItems": "center",
+                  "items": [
+                    { "type": "Text", "text": "${d.day}", "fontSize": "15dp", "fontWeight": "700", "color": "#316e76", "letterSpacing": "1dp" },
+                    { "type": "Text", "text": "${d.date}", "fontSize": "22dp", "fontWeight": "700", "color": "#4a4646" }
+                  ]
+                },
+                {
+                  "type": "Text",
+                  "grow": 1,
+                  "shrink": 1,
+                  "paddingLeft": "10dp",
+                  "text": "${d.food}",
+                  "fontSize": "17dp",
+                  "color": "${d.noSchool ? '#8a8a8a' : '#222222'}",
+                  "fontStyle": "${d.noSchool ? 'italic' : 'normal'}",
+                  "maxLines": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "mainTemplate": {
+    "parameters": ["payload"],
+    "items": [
+      {
+        "type": "TouchWrapper",
+        "width": "100%",
+        "height": "100%",
+        "onPress": [
+          {
+            "type": "SendEvent",
+            "arguments": ["openWeek"],
+            "flags": { "interactionMode": "STANDARD" }
+          }
+        ],
+        "item": {
+          "type": "Container",
+          "width": "100%",
+          "height": "100%",
+          "backgroundColor": "white",
+          "bind": [
+            {
+              "name": "todayYmd",
+              "value": "${Time.year(localTime) * 10000 + (Time.month(localTime) + 1) * 100 + Time.date(localTime)}"
+            }
+          ],
+          "items": [
+            {
+              "type": "Frame",
+              "width": "100%",
+              "backgroundColor": "#316e76",
+              "paddingLeft": "14dp",
+              "paddingRight": "14dp",
+              "paddingTop": "10dp",
+              "paddingBottom": "10dp",
+              "items": [
+                {
+                  "type": "Container",
+                  "items": [
+                    { "type": "Text", "text": "${LW ? LW.header : payload.fallback.header}", "color": "white", "fontSize": "22dp", "fontWeight": "700" },
+                    { "type": "Text", "text": "${LW ? LW.range : ''}", "color": "#d6eef0", "fontSize": "15dp" }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Text",
+              "display": "${LW ? 'none' : 'normal'}",
+              "text": "${payload.fallback.sub}",
+              "padding": "16dp",
+              "fontSize": "18dp",
+              "color": "#4a4646"
+            },
+            {
+              "type": "Container",
+              "display": "${LW ? 'normal' : 'none'}",
+              "grow": 1,
+              "width": "100%",
+              "padding": "6dp",
+              "items": [
+                { "type": "DayRow", "d": "${LW.d0}", "todayYmd": "${todayYmd}" },
+                { "type": "DayRow", "d": "${LW.d1}", "todayYmd": "${todayYmd}" },
+                { "type": "DayRow", "d": "${LW.d2}", "todayYmd": "${todayYmd}" },
+                { "type": "DayRow", "d": "${LW.d3}", "todayYmd": "${todayYmd}" },
+                { "type": "DayRow", "d": "${LW.d4}", "todayYmd": "${todayYmd}" }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

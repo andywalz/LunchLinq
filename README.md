@@ -16,6 +16,43 @@ On an **Echo Show** it also shows a screen: the full day's menu (entrees big, th
 grain/fruit/veg/milk/etc. and the allergen-free alternate), or a Mon–Fri grid for the
 week with today highlighted.
 
+## Echo Show widget: "Lunch This Week"
+
+<img src="assets/widget-preview.png" width="200" align="right" alt="Widget preview">
+
+A home-screen widget showing Monday–Friday main entrees, with today highlighted. It
+switches to next week on Saturday. Tapping it opens the skill and reads the week aloud.
+
+How it works:
+
+- The widget is an APL package in
+  [skill-package/dataStorePackages/LunchWeek](skill-package/dataStorePackages/LunchWeek).
+  It has no code of its own; it shows whatever is in the Alexa **DataStore** under
+  `lunchlinq / week`.
+- The skill writes that data ([lambda/widget.js](lambda/widget.js)) using the Data Store
+  REST API. It writes when the widget is installed, every time anyone uses the skill,
+  and when the widget is tapped. Unchanged data isn't re-sent, and a failed write never
+  affects the spoken answer.
+- The today highlight is worked out on the device, so it moves day to day without a
+  new push. The week itself only changes when the skill runs. **To keep it fresh on
+  its own, add an Alexa Routine**: weekdays at 7:00 AM → *Skills* → "open school lunch"
+  (on the Echo Show). That also gives the kids the day's lunch at breakfast.
+
+### Widget setup (after the skill itself is working)
+
+1. **Credentials:** developer console → your skill → **Build → Permissions** → scroll
+   to **Alexa Skill Messaging** and copy the *Client Id* and *Client Secret*. Put them
+   in `lambda/secrets.json` (copy [lambda/secrets.example.json](lambda/secrets.example.json)).
+   That file is gitignored here. In the Alexa-hosted Code tab, create it next to `index.js`.
+2. **Interfaces:** **Build → Interfaces** → turn on **Data Store Packages**, then
+   **Save** and **Build**.
+3. **Upload the widget package.** The console Code tab can't upload `dataStorePackages`,
+   so use the ASK CLI from an Alexa-hosted project (`ask init --hosted-skill-id <id>`),
+   copy this repo's `skill-package/` and `lambda/` over it, then `ask deploy`.
+4. **Install it on the Show:** swipe to the widget panel (or long-press the home
+   screen) → **+** / *Widget Gallery* → *Lunch This Week*. Then say "Alexa, open school
+   lunch" once to fill it.
+
 ## How the data is fetched
 
 No scraping needed — the LINQ page is an Angular app that calls a public,
@@ -59,7 +96,8 @@ district swaps an entree mid-month, the skill won't notice until the next refres
 
 Environment variables (defaults are for this school):
 `LINQ_BUILDING_ID`, `LINQ_DISTRICT_ID`, `SCHOOL_TIME_ZONE` (default `America/Chicago`),
-`SKIP_PLAN_PATTERN`, `CACHE_TTL_HOURS`, `LINQ_USER_AGENT`.
+`SKIP_PLAN_PATTERN`, `CACHE_TTL_HOURS`, `LINQ_USER_AGENT`, `LWA_CLIENT_ID` /
+`LWA_CLIENT_SECRET` (widget; or `lambda/secrets.json`).
 
 ## Layout
 
@@ -68,9 +106,12 @@ lambda/            skill code (Node.js, ask-sdk-core)
   index.js         intent handlers, speech, APL directives
   menu.js          LINQ API client + parser
   cache.js         monthly cache (memory + S3)
+  widget.js        pushes the week to the widget via the Data Store REST API
   apl/menu.json    Echo Show screen: one day
   apl/week.json    Echo Show screen: Mon–Fri
 skill-package/     skill manifest + interaction model (ASK CLI format)
+  dataStorePackages/LunchWeek/   the Echo Show widget (APL package)
+assets/            widget icon + preview images (served from GitHub raw URLs)
 test/              offline tests against a saved API response
 ```
 
