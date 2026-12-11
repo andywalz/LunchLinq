@@ -52,6 +52,7 @@ const speech = (r) => r.outputSpeech.ssml;
   if (live) {
     const week = await invoke(intent('GetWeekIntent'));
     console.log('Week:        ', speech(week));
+    assert.doesNotMatch(speech(launch) + speech(week), /couldn't reach/, 'live API fetch failed');
     console.log('\nLive API OK.');
     return;
   }

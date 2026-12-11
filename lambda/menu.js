@@ -31,7 +31,7 @@ const MAIN_ENTREE = /main entr[eé]e/i;
 
 function getJson(url) {
   return new Promise((resolve, reject) => {
-    const req = https.get(url, { headers: { Accept: 'application/json' }, timeout: 6000 }, (res) => {
+    const req = https.get(url, { headers: { Accept: 'application/json', 'User-Agent': 'LunchLinq-Alexa-Skill/1.0 (+https://github.com/andywalz/LunchLinq)' }, timeout: 6000 }, (res) => {
       let body = '';
       res.setEncoding('utf8');
       res.on('data', (c) => (body += c));
