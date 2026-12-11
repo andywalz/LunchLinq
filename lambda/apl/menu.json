@@ -1,0 +1,88 @@
+{
+  "type": "APL",
+  "version": "2023.3",
+  "theme": "light",
+  "import": [],
+  "resources": [
+    {
+      "dimensions": { "pad": 40, "headerSize": 44, "entreeSize": 52, "itemSize": 28 }
+    },
+    {
+      "when": "${viewport.width < 1000}",
+      "dimensions": { "pad": 24, "headerSize": 32, "entreeSize": 36, "itemSize": 22 }
+    }
+  ],
+  "mainTemplate": {
+    "parameters": ["payload"],
+    "items": [
+      {
+        "type": "Container",
+        "width": "100vw",
+        "height": "100vh",
+        "bind": [{ "name": "m", "value": "${payload.menu}" }],
+        "items": [
+          {
+            "type": "Frame",
+            "backgroundColor": "#316e76",
+            "width": "100%",
+            "paddingLeft": "@pad",
+            "paddingRight": "@pad",
+            "paddingTop": "${@pad * 0.6}",
+            "paddingBottom": "${@pad * 0.6}",
+            "items": [
+              {
+                "type": "Container",
+                "direction": "row",
+                "justifyContent": "spaceBetween",
+                "alignItems": "end",
+                "items": [
+                  { "type": "Text", "text": "${m.header}", "color": "white", "fontSize": "@headerSize", "fontWeight": "700" },
+                  { "type": "Text", "text": "${m.subheader}", "color": "#d6eef0", "fontSize": "${@headerSize * 0.6}" }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Sequence",
+            "grow": 1,
+            "shrink": 1,
+            "width": "100%",
+            "paddingLeft": "@pad",
+            "paddingRight": "@pad",
+            "paddingBottom": "@pad",
+            "data": "${m.sections}",
+            "firstItem": {
+              "type": "Container",
+              "paddingTop": "${@pad * 0.6}",
+              "paddingBottom": "${@pad * 0.4}",
+              "items": [
+                { "type": "Text", "text": "MAIN ENTREE", "color": "#5f5b5b", "fontSize": "${@itemSize * 0.8}", "fontWeight": "700", "letterSpacing": "2dp" },
+                { "type": "Text", "text": "${m.entrees}", "color": "#1d4f55", "fontSize": "@entreeSize", "fontWeight": "700", "paddingTop": "8dp" }
+              ]
+            },
+            "items": [
+              {
+                "type": "Container",
+                "when": "${!data.isMain}",
+                "direction": "row",
+                "paddingTop": "${@pad * 0.4}",
+                "items": [
+                  { "type": "Frame", "width": "6dp", "backgroundColor": "${data.color}", "borderRadius": "3dp" },
+                  {
+                    "type": "Container",
+                    "shrink": 1,
+                    "paddingLeft": "16dp",
+                    "items": [
+                      { "type": "Text", "text": "${String.toUpperCase(data.title)}", "color": "#5f5b5b", "fontSize": "${@itemSize * 0.75}", "fontWeight": "700", "letterSpacing": "1dp" },
+                      { "type": "Text", "text": "${data.items}", "color": "#333333", "fontSize": "@itemSize", "paddingTop": "4dp" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

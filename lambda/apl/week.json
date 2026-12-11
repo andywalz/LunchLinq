@@ -1,0 +1,76 @@
+{
+  "type": "APL",
+  "version": "2023.3",
+  "theme": "light",
+  "resources": [
+    { "dimensions": { "pad": 32, "headerSize": 44, "daySize": 26, "entreeSize": 26 } },
+    { "when": "${viewport.width < 1000}", "dimensions": { "pad": 16, "headerSize": 30, "daySize": 18, "entreeSize": 18 } }
+  ],
+  "mainTemplate": {
+    "parameters": ["payload"],
+    "items": [
+      {
+        "type": "Container",
+        "width": "100vw",
+        "height": "100vh",
+        "bind": [{ "name": "w", "value": "${payload.week}" }],
+        "items": [
+          {
+            "type": "Frame",
+            "backgroundColor": "#316e76",
+            "width": "100%",
+            "paddingLeft": "@pad",
+            "paddingRight": "@pad",
+            "paddingTop": "${@pad * 0.6}",
+            "paddingBottom": "${@pad * 0.6}",
+            "items": [
+              {
+                "type": "Container",
+                "direction": "row",
+                "justifyContent": "spaceBetween",
+                "alignItems": "end",
+                "items": [
+                  { "type": "Text", "text": "${w.header}", "color": "white", "fontSize": "@headerSize", "fontWeight": "700" },
+                  { "type": "Text", "text": "${w.subheader}", "color": "#d6eef0", "fontSize": "${@headerSize * 0.6}" }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Container",
+            "direction": "row",
+            "grow": 1,
+            "shrink": 1,
+            "width": "100%",
+            "padding": "@pad",
+            "data": "${w.days}",
+            "items": [
+              {
+                "type": "Frame",
+                "grow": 1,
+                "shrink": 1,
+                "width": "20%",
+                "spacing": "${@pad * 0.4}",
+                "borderRadius": "12dp",
+                "borderWidth": "${data.isToday ? 4 : 1}",
+                "borderColor": "${data.isToday ? '#316e76' : '#d0d7d8'}",
+                "backgroundColor": "${data.isToday ? '#eaf4f5' : 'white'}",
+                "items": [
+                  {
+                    "type": "Container",
+                    "padding": "${@pad * 0.5}",
+                    "items": [
+                      { "type": "Text", "text": "${data.day}", "color": "#316e76", "fontSize": "@daySize", "fontWeight": "700", "textAlign": "center", "letterSpacing": "2dp" },
+                      { "type": "Text", "text": "${data.date}", "color": "#5f5b5b", "fontSize": "${@daySize * 1.4}", "fontWeight": "700", "textAlign": "center" },
+                      { "type": "Text", "text": "${data.entrees}", "color": "#222222", "fontSize": "@entreeSize", "textAlign": "center", "paddingTop": "12dp" }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

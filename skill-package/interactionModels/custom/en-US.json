@@ -1,0 +1,74 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "school lunch",
+      "intents": [
+        {
+          "name": "GetMenuIntent",
+          "slots": [
+            { "name": "meal", "type": "MEAL_TYPE" },
+            { "name": "date", "type": "AMAZON.DATE" }
+          ],
+          "samples": [
+            "what's for {meal}",
+            "what is for {meal}",
+            "what's for {meal} {date}",
+            "what is for {meal} {date}",
+            "what's for {meal} on {date}",
+            "what is for {meal} on {date}",
+            "what's {date} for {meal}",
+            "what's on the menu",
+            "what's on the menu {date}",
+            "what's on the menu for {meal}",
+            "what's on the menu for {meal} {date}",
+            "what's the {meal} {date}",
+            "what's the {meal} menu",
+            "what's the {meal} menu {date}",
+            "what's the {meal} menu for {date}",
+            "what are we having for {meal}",
+            "what are we having for {meal} {date}",
+            "what do we have for {meal}",
+            "what do we have for {meal} {date}",
+            "tell me {meal}",
+            "tell me {date} {meal}",
+            "tell me the {meal} menu",
+            "{meal}",
+            "{meal} {date}",
+            "{date} {meal}",
+            "{date}"
+          ]
+        },
+        {
+          "name": "GetWeekIntent",
+          "slots": [{ "name": "meal", "type": "MEAL_TYPE" }],
+          "samples": [
+            "what's for {meal} this week",
+            "what is for {meal} this week",
+            "the {meal} menu for the week",
+            "the week's {meal} menu",
+            "{meal} for the week",
+            "this week's {meal}",
+            "this week's menu",
+            "the weekly menu",
+            "the week",
+            "this week"
+          ]
+        },
+        { "name": "AMAZON.CancelIntent", "samples": [] },
+        { "name": "AMAZON.HelpIntent", "samples": [] },
+        { "name": "AMAZON.StopIntent", "samples": [] },
+        { "name": "AMAZON.NavigateHomeIntent", "samples": [] },
+        { "name": "AMAZON.FallbackIntent", "samples": [] }
+      ],
+      "types": [
+        {
+          "name": "MEAL_TYPE",
+          "values": [
+            { "name": { "value": "lunch", "synonyms": ["school lunch", "hot lunch", "dinner", "lunch today"] } },
+            { "name": { "value": "breakfast", "synonyms": ["school breakfast", "morning"] } }
+          ]
+        }
+      ]
+    }
+  }
+}
