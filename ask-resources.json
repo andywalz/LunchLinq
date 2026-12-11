@@ -1,0 +1,31 @@
+{
+  "askcliResourcesVersion": "2020-03-31",
+  "profiles": {
+    "default": {
+      "skillMetadata": {
+        "src": "./skill-package"
+      },
+      "code": {
+        "default": {
+          "src": "./lambda"
+        }
+      },
+      "skillInfrastructure": {
+        "type": "@ask-cli/lambda-deployer",
+        "userConfig": {
+          "runtime": "nodejs20.x",
+          "handler": "index.handler",
+          "lambda": {
+            "description": "LunchLinq Alexa skill - school lunch menu from LINQ Connect",
+            "memorySize": 256,
+            "timeout": 8,
+            "environmentVariables": {
+              "SCHOOL_TIME_ZONE": "America/Chicago",
+              "CACHE_TTL_HOURS": "720"
+            }
+          }
+        }
+      }
+    }
+  }
+}

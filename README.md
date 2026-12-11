@@ -38,20 +38,7 @@ How it works:
   its own, add an Alexa Routine**: weekdays at 7:00 AM → *Skills* → "open school lunch"
   (on the Echo Show). That also gives the kids the day's lunch at breakfast.
 
-### Widget setup (after the skill itself is working)
-
-1. **Credentials:** developer console → your skill → **Build → Permissions** → scroll
-   to **Alexa Skill Messaging** and copy the *Client Id* and *Client Secret*. Put them
-   in `lambda/secrets.json` (copy [lambda/secrets.example.json](lambda/secrets.example.json)).
-   That file is gitignored here. In the Alexa-hosted Code tab, create it next to `index.js`.
-2. **Interfaces:** **Build → Interfaces** → turn on **Data Store Packages**, then
-   **Save** and **Build**.
-3. **Upload the widget package.** The console Code tab can't upload `dataStorePackages`,
-   so use the ASK CLI from an Alexa-hosted project (`ask init --hosted-skill-id <id>`),
-   copy this repo's `skill-package/` and `lambda/` over it, then `ask deploy`.
-4. **Install it on the Show:** swipe to the widget panel (or long-press the home
-   screen) → **+** / *Widget Gallery* → *Lunch This Week*. Then say "Alexa, open school
-   lunch" once to fill it.
+Setup steps are under **Deploy → Echo Show widget** below.
 
 ## How the data is fetched
 
@@ -83,8 +70,8 @@ To keep requests to a minimum, menus are fetched **a whole month at a time** and
 cached per month ([lambda/cache.js](lambda/cache.js)):
 
 - in memory, for as long as the Lambda container stays warm
-- in **S3**, so the cache survives cold starts. Alexa-hosted skills come with a bucket
-  (`S3_PERSISTENCE_BUCKET`) that the code picks up automatically, with no setup needed.
+- optionally in **S3** (`S3_PERSISTENCE_BUCKET`), so it survives Lambda cold starts.
+  See *Optional: persistent cache* below.
 
 Each month is re-fetched after `CACHE_TTL_HOURS` (default 720 = 30 days). In practice
 that's about one request per month, or two when a "this week" or look-ahead crosses into
@@ -123,26 +110,66 @@ node test/test.js          # offline, uses test/fixture.json
 node test/test.js --live   # hits the real LINQ API
 ```
 
-## Deploy (Alexa-hosted, free, ~10 minutes)
+## Deploy (your own AWS account, one command)
 
-You need a free Amazon developer account **on the same Amazon account as your Echo** —
-then the skill works on your devices in "development" mode without ever being published.
+The developer console only offers self-hosting for new skills (no Alexa-hosted option), so this uses
+**"Provision your own"**. The [ASK CLI](https://developer.amazon.com/en-US/docs/alexa/smapi/quick-start-alexa-skills-kit-command-line-interface.html)
+does the AWS work: [ask-resources.json](ask-resources.json) tells it to create the IAM
+role and a Node.js 20 Lambda (8 s timeout) in your AWS account, upload `lambda/`, wire
+the skill's endpoint, and upload `skill-package/` (interaction model, APL, widget).
+Expected cost is $0: a few requests a day is far inside the Lambda free tier.
 
-1. Go to <https://developer.amazon.com/alexa/console/ask> → **Create Skill**.
-   Name: *School Lunch*, locale English (US), type **Other → Custom**, hosting
-   **Alexa-hosted (Node.js)**, template **Start from Scratch**.
-2. **Build → Interaction Model → JSON Editor**: paste
-   `skill-package/interactionModels/custom/en-US.json`, **Save**, **Build skill**.
-3. **Build → Interfaces**: turn on **Alexa Presentation Language** (check Echo Show
-   device types), **Save**.
-4. **Code** tab: replace `index.js` and `package.json` with the ones in `lambda/`,
-   add `menu.js` and `cache.js`, create an `apl/` folder with `menu.json` and `week.json`. **Deploy**.
-5. **Test** tab: set testing to **Development**, then type "open school lunch".
-   Your Echo devices on that account can now use it too.
+**One-time setup**
 
-Alternatively, with the [ASK CLI](https://developer.amazon.com/docs/smapi/quick-start-alexa-skills-kit-command-line-interface.html):
-`ask new` (Alexa-hosted, Node.js), copy `lambda/` and `skill-package/` over the
-generated ones, then `git push` inside that project to deploy.
+1. An AWS account. In IAM, create a user with access keys (for a family project,
+   `AdministratorAccess` is simplest; the deployer needs IAM + Lambda rights).
+2. Install and link the CLIs:
+   ```bash
+   npm install -g ask-cli
+   ```
+   ```bash
+   ask configure
+   ```
+   This opens a browser to sign in to your **Amazon developer account** (use the same
+   Amazon account as your Echo), then asks to link an **AWS profile**. Say yes and paste
+   the IAM user's access key and secret. Pick region `us-east-1`.
+
+**Deploy** (from the repo root, and again after any change):
+
+```bash
+ask deploy
+```
+
+The first run **creates the skill** in your developer console. If you already clicked
+*Create Skill* in the console, either delete that empty skill, or reuse it by creating
+`.ask/ask-states.json` before the first deploy:
+
+```json
+{ "askcliStatesVersion": "2020-03-31", "profiles": { "default": { "skillId": "amzn1.ask.skill.YOUR-ID" } } }
+```
+
+(The skill ID is under the skill's name in the console list, via *Copy Skill ID*.)
+
+**Then, in the developer console → your skill:**
+
+- **Test** tab → set testing to **Development** → type "open school lunch".
+  Your Echo devices on that account can now use it too.
+
+**Echo Show widget** (optional, after the skill works):
+
+1. Console → **Build → Permissions** → **Alexa Skill Messaging**: copy the *Client Id*
+   and *Client Secret* into `lambda/secrets.json` (copy
+   [lambda/secrets.example.json](lambda/secrets.example.json); it's gitignored but is
+   included in the Lambda upload).
+2. `ask deploy` again.
+3. On the Show: open the widget panel (or long-press the home screen) → **+** /
+   *Widget Gallery* → *Lunch This Week*. Say "Alexa, open school lunch" once to fill it.
+
+**Optional: persistent cache.** Without a bucket, the monthly cache lives in Lambda
+memory and is rebuilt after cold starts (still only a handful of LINQ requests a
+month). To keep it across cold starts, create an S3 bucket, give the Lambda's
+`ask-lambda-…` role `s3:GetObject`/`s3:PutObject` on it, and add
+`"S3_PERSISTENCE_BUCKET": "<bucket>"` to `environmentVariables` in ask-resources.json.
 
 ## Notes / limitations
 
