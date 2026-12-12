@@ -35,7 +35,8 @@
       "containsAds": false,
       "locales": {
         "en-US": {
-          "privacyPolicyUrl": "https://andywalz.github.io/LunchLinq/privacy.html"
+          "privacyPolicyUrl": "https://andywalz.github.io/LunchLinq/privacy.html",
+          "termsOfUseUrl": "https://andywalz.github.io/LunchLinq/terms.html"
         }
       }
     },
