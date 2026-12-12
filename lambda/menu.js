@@ -107,7 +107,7 @@ function indexByDate(data) {
         const categories = [];
         for (const meal of day.MenuMeals || []) {
           for (const cat of meal.RecipeCategories || []) {
-            const items = (cat.Recipes || []).map((r) => (r.RecipeName || '').trim()).filter(Boolean);
+            const items = (cat.Recipes || []).map((r) => (r.RecipeName || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
             if (items.length) categories.push({ name: cat.CategoryName, color: cat.Color, items });
           }
         }
