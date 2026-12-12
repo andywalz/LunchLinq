@@ -15,15 +15,27 @@
             "school",
             "lunch",
             "menu"
-          ]
+          ],
+          "smallIconUri": "https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/skill-icon-108.png",
+          "largeIconUri": "https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/skill-icon-512.png"
         }
       },
       "isAvailableWorldwide": false,
       "distributionCountries": [
         "US"
       ],
-      "testingInstructions": "Private family skill.",
+      "testingInstructions": "Private family skill. Say 'open school lunch' or 'ask school lunch what's for lunch this week'. Menus come from the school's public LINQ Connect menu; days without school have no lunch.",
       "category": "EDUCATION_AND_REFERENCE"
+    },
+    "privacyAndCompliance": {
+      "allowsPurchases": false,
+      "usesPersonalInfo": false,
+      "isChildDirected": true,
+      "isExportCompliant": true,
+      "containsAds": false,
+      "locales": {
+        "en-US": {}
+      }
     },
     "apis": {
       "custom": {
