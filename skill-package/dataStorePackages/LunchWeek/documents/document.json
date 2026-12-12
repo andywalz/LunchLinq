@@ -2,17 +2,30 @@
   "type": "APL",
   "version": "2023.3",
   "theme": "light",
-  "extensions": [{ "name": "DataStore", "uri": "alexaext:datastore:10" }],
+  "extensions": [
+    {
+      "name": "DataStore",
+      "uri": "alexaext:datastore:10"
+    }
+  ],
   "settings": {
     "DataStore": {
       "dataBindings": [
-        { "namespace": "lunchlinq", "key": "week", "dataBindingName": "LW", "dataType": "OBJECT" }
+        {
+          "namespace": "lunchlinq",
+          "key": "week",
+          "dataBindingName": "LW",
+          "dataType": "OBJECT"
+        }
       ]
     }
   },
   "layouts": {
     "DayRow": {
-      "parameters": ["d", "todayYmd"],
+      "parameters": [
+        "d",
+        "todayYmd"
+      ],
       "items": [
         {
           "type": "Container",
@@ -46,7 +59,9 @@
     }
   },
   "mainTemplate": {
-    "parameters": ["payload"],
+    "parameters": [
+      "payload"
+    ],
     "items": [
       {
         "type": "TouchWrapper",
@@ -55,73 +70,109 @@
         "onPress": [
           {
             "type": "SendEvent",
-            "arguments": ["openWeek"],
-            "flags": { "interactionMode": "STANDARD" }
+            "arguments": [
+              "openWeek"
+            ],
+            "flags": {
+              "interactionMode": "STANDARD"
+            }
           }
         ],
         "item": {
-          "type": "Container",
+          "type": "Frame",
           "width": "100%",
           "height": "100%",
-          "padding": "12dp",
-          "bind": [
-            {
-              "name": "todayYmd",
-              "value": "${Time.year(localTime) * 10000 + (Time.month(localTime) + 1) * 100 + Time.date(localTime)}"
-            },
-            { "name": "hasWeek", "value": "${LW && LW.d0 ? true : false}" }
-          ],
+          "backgroundColor": "#ffffff",
+          "borderRadius": "16dp",
           "items": [
             {
               "type": "Container",
-              "direction": "row",
-              "alignItems": "center",
               "width": "100%",
+              "height": "100%",
+              "padding": "12dp",
+              "bind": [
+                {
+                  "name": "todayYmd",
+                  "value": "${Time.year(localTime) * 10000 + (Time.month(localTime) + 1) * 100 + Time.date(localTime)}"
+                },
+                {
+                  "name": "hasWeek",
+                  "value": "${LW && LW.d0 ? true : false}"
+                }
+              ],
               "items": [
                 {
-                  "type": "Image",
-                  "source": "https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/widget-icon.png",
-                  "width": "${hasWeek ? '56dp' : '96dp'}",
-                  "height": "${hasWeek ? '56dp' : '96dp'}",
-                  "scale": "best-fit",
-                  "borderRadius": "12dp"
+                  "type": "Container",
+                  "direction": "row",
+                  "alignItems": "center",
+                  "width": "100%",
+                  "items": [
+                    {
+                      "type": "Image",
+                      "source": "https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/widget-icon.png",
+                      "width": "${hasWeek ? '56dp' : '96dp'}",
+                      "height": "${hasWeek ? '56dp' : '96dp'}",
+                      "scale": "best-fit",
+                      "borderRadius": "12dp"
+                    },
+                    {
+                      "type": "Container",
+                      "grow": 1,
+                      "shrink": 1,
+                      "paddingLeft": "12dp",
+                      "items": [
+                        {
+                          "type": "Text",
+                          "text": "School Lunch",
+                          "fontSize": "${hasWeek ? '22dp' : '28dp'}",
+                          "fontWeight": "800",
+                          "color": "#316e76",
+                          "maxLines": 1
+                        },
+                        {
+                          "type": "Text",
+                          "text": "${hasWeek ? LW.range : 'Tap to hear today’s lunch'}",
+                          "fontSize": "15dp",
+                          "color": "#4a4646",
+                          "maxLines": 2
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "Container",
-                  "grow": 1,
-                  "shrink": 1,
-                  "paddingLeft": "12dp",
+                  "display": "${hasWeek ? 'normal' : 'none'}",
+                  "width": "100%",
+                  "paddingTop": "8dp",
                   "items": [
                     {
-                      "type": "Text",
-                      "text": "School Lunch",
-                      "fontSize": "${hasWeek ? '22dp' : '28dp'}",
-                      "fontWeight": "800",
-                      "color": "#316e76",
-                      "maxLines": 1
+                      "type": "DayRow",
+                      "d": "${LW.d0}",
+                      "todayYmd": "${todayYmd}"
                     },
                     {
-                      "type": "Text",
-                      "text": "${hasWeek ? LW.range : 'Tap to hear today’s lunch'}",
-                      "fontSize": "15dp",
-                      "color": "#4a4646",
-                      "maxLines": 2
+                      "type": "DayRow",
+                      "d": "${LW.d1}",
+                      "todayYmd": "${todayYmd}"
+                    },
+                    {
+                      "type": "DayRow",
+                      "d": "${LW.d2}",
+                      "todayYmd": "${todayYmd}"
+                    },
+                    {
+                      "type": "DayRow",
+                      "d": "${LW.d3}",
+                      "todayYmd": "${todayYmd}"
+                    },
+                    {
+                      "type": "DayRow",
+                      "d": "${LW.d4}",
+                      "todayYmd": "${todayYmd}"
                     }
                   ]
                 }
-              ]
-            },
-            {
-              "type": "Container",
-              "display": "${hasWeek ? 'normal' : 'none'}",
-              "width": "100%",
-              "paddingTop": "8dp",
-              "items": [
-                { "type": "DayRow", "d": "${LW.d0}", "todayYmd": "${todayYmd}" },
-                { "type": "DayRow", "d": "${LW.d1}", "todayYmd": "${todayYmd}" },
-                { "type": "DayRow", "d": "${LW.d2}", "todayYmd": "${todayYmd}" },
-                { "type": "DayRow", "d": "${LW.d3}", "todayYmd": "${todayYmd}" },
-                { "type": "DayRow", "d": "${LW.d4}", "todayYmd": "${todayYmd}" }
               ]
             }
           ]
