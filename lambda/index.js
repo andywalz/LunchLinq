@@ -255,7 +255,9 @@ const REFRESH_ON = new Set([
 const StartWidgetRefresh = {
   process(h) {
     if (REFRESH_ON.has(Alexa.getRequestType(h.requestEnvelope))) {
-      h.attributesManager.getRequestAttributes().widgetRefresh = widget.refresh(h.requestEnvelope);
+      const type = Alexa.getRequestType(h.requestEnvelope);
+      const force = type.startsWith('Alexa.DataStore') || type === 'Alexa.Presentation.APL.UserEvent';
+      h.attributesManager.getRequestAttributes().widgetRefresh = widget.refresh(h.requestEnvelope, { force });
     }
   },
 };

@@ -19,6 +19,7 @@ const menu = require('./menu');
 
 const NAMESPACE = 'lunchlinq';
 const KEY = 'week';
+const DEDUPE_MS = 30 * 60 * 1000;
 
 function credentials() {
   let file = {};
@@ -116,7 +117,7 @@ let lastPushed = null; // JSON of last content pushed from this container, keyed
  * Builds this week's content and writes it to the user's DataStore.
  * Never throws: widget problems must not break the voice answer.
  */
-async function refresh(requestEnvelope) {
+async function refresh(requestEnvelope, { force = false } = {}) {
   try {
     const creds = credentials();
     if (!creds) {
@@ -134,7 +135,11 @@ async function refresh(requestEnvelope) {
     const content = buildContent(monday, days, today);
 
     const signature = `${userId}|${JSON.stringify(content)}`;
-    if (signature === lastPushed) return 'unchanged';
+    // Skip identical pushes for a while, unless forced (widget just installed/updated/tapped:
+    // the device's copy may have been cleared even though our last push looks the same).
+    if (!force && lastPushed && signature === lastPushed.signature && Date.now() - lastPushed.at < DEDUPE_MS) {
+      return 'unchanged';
+    }
 
     const body = JSON.stringify({
       commands: [{ type: 'PUT_OBJECT', namespace: NAMESPACE, key: KEY, content }],
@@ -149,7 +154,7 @@ async function refresh(requestEnvelope) {
       },
       body,
     });
-    lastPushed = signature;
+    lastPushed = { signature, at: Date.now() };
     return 'pushed';
   } catch (err) {
     console.warn('Widget refresh failed', err.message);

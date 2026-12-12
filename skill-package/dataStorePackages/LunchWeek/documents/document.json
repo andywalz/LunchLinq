@@ -32,14 +32,14 @@
           "direction": "row",
           "alignItems": "center",
           "width": "100%",
-          "paddingTop": "3dp",
-          "paddingBottom": "3dp",
+          "paddingTop": "4dp",
+          "paddingBottom": "4dp",
           "items": [
             {
               "type": "Text",
-              "width": "48dp",
+              "width": "56dp",
               "text": "${d.day}",
-              "fontSize": "15dp",
+              "fontSize": "18dp",
               "fontWeight": "${d.ymd == todayYmd ? '900' : '700'}",
               "color": "${d.ymd == todayYmd ? '#c0392b' : '#316e76'}"
             },
@@ -48,10 +48,10 @@
               "grow": 1,
               "shrink": 1,
               "text": "${d.food}",
-              "fontSize": "16dp",
+              "fontSize": "19dp",
               "fontWeight": "${d.ymd == todayYmd ? '700' : 'normal'}",
               "color": "${d.noSchool ? '#8a8a8a' : '#222222'}",
-              "maxLines": 1
+              "maxLines": 2
             }
           ]
         }
@@ -89,87 +89,127 @@
               "type": "Container",
               "width": "100%",
               "height": "100%",
-              "padding": "12dp",
+              "padding": "14dp",
               "bind": [
                 {
                   "name": "todayYmd",
                   "value": "${Time.year(localTime) * 10000 + (Time.month(localTime) + 1) * 100 + Time.date(localTime)}"
-                },
-                {
-                  "name": "hasWeek",
-                  "value": "${LW && LW.d0 ? true : false}"
                 }
               ],
               "items": [
                 {
                   "type": "Container",
-                  "direction": "row",
-                  "alignItems": "center",
+                  "display": "${LW && LW.d0 ? 'none' : 'normal'}",
                   "width": "100%",
+                  "height": "100%",
+                  "justifyContent": "center",
+                  "alignItems": "center",
                   "items": [
                     {
                       "type": "Image",
                       "source": "https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/widget-icon.png",
-                      "width": "${hasWeek ? '56dp' : '96dp'}",
-                      "height": "${hasWeek ? '56dp' : '96dp'}",
+                      "width": "60%",
+                      "height": "45%",
                       "scale": "best-fit",
-                      "borderRadius": "12dp"
+                      "borderRadius": "20dp"
                     },
                     {
-                      "type": "Container",
-                      "grow": 1,
-                      "shrink": 1,
-                      "paddingLeft": "12dp",
-                      "items": [
-                        {
-                          "type": "Text",
-                          "text": "School Lunch",
-                          "fontSize": "${hasWeek ? '22dp' : '28dp'}",
-                          "fontWeight": "800",
-                          "color": "#316e76",
-                          "maxLines": 1
-                        },
-                        {
-                          "type": "Text",
-                          "text": "${hasWeek ? LW.range : 'Tap to hear today’s lunch'}",
-                          "fontSize": "15dp",
-                          "color": "#4a4646",
-                          "maxLines": 2
-                        }
-                      ]
+                      "type": "Text",
+                      "text": "School Lunch",
+                      "paddingTop": "14dp",
+                      "fontSize": "34dp",
+                      "fontWeight": "800",
+                      "color": "#316e76",
+                      "textAlign": "center"
+                    },
+                    {
+                      "type": "Text",
+                      "text": "Tap to hear today’s lunch",
+                      "paddingTop": "4dp",
+                      "fontSize": "20dp",
+                      "color": "#4a4646",
+                      "textAlign": "center"
                     }
                   ]
                 },
                 {
                   "type": "Container",
-                  "display": "${hasWeek ? 'normal' : 'none'}",
+                  "display": "${LW && LW.d0 ? 'normal' : 'none'}",
                   "width": "100%",
-                  "paddingTop": "8dp",
+                  "height": "100%",
                   "items": [
                     {
-                      "type": "DayRow",
-                      "d": "${LW.d0}",
-                      "todayYmd": "${todayYmd}"
+                      "type": "Container",
+                      "direction": "row",
+                      "alignItems": "center",
+                      "width": "100%",
+                      "items": [
+                        {
+                          "type": "Image",
+                          "source": "https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/widget-icon.png",
+                          "width": "56dp",
+                          "height": "56dp",
+                          "scale": "best-fit",
+                          "borderRadius": "12dp"
+                        },
+                        {
+                          "type": "Container",
+                          "grow": 1,
+                          "shrink": 1,
+                          "paddingLeft": "12dp",
+                          "items": [
+                            {
+                              "type": "Text",
+                              "text": "School Lunch",
+                              "fontSize": "24dp",
+                              "fontWeight": "800",
+                              "color": "#316e76",
+                              "maxLines": 1
+                            },
+                            {
+                              "type": "Text",
+                              "text": "${LW.range}",
+                              "fontSize": "16dp",
+                              "color": "#4a4646",
+                              "maxLines": 1
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
-                      "type": "DayRow",
-                      "d": "${LW.d1}",
-                      "todayYmd": "${todayYmd}"
-                    },
-                    {
-                      "type": "DayRow",
-                      "d": "${LW.d2}",
-                      "todayYmd": "${todayYmd}"
-                    },
-                    {
-                      "type": "DayRow",
-                      "d": "${LW.d3}",
-                      "todayYmd": "${todayYmd}"
-                    },
-                    {
-                      "type": "DayRow",
-                      "d": "${LW.d4}",
-                      "todayYmd": "${todayYmd}"
+                      "type": "Container",
+                      "grow": 1,
+                      "width": "100%",
+                      "paddingTop": "8dp",
+                      "justifyContent": "spaceAround",
+                      "items": [
+                        {
+                          "type": "DayRow",
+                          "d": "${LW.d0}",
+                          "todayYmd": "${todayYmd}"
+                        },
+                        {
+                          "type": "DayRow",
+                          "d": "${LW.d1}",
+                          "todayYmd": "${todayYmd}"
+                        },
+                        {
+                          "type": "DayRow",
+                          "d": "${LW.d2}",
+                          "todayYmd": "${todayYmd}"
+                        },
+                        {
+                          "type": "DayRow",
+                          "d": "${LW.d3}",
+                          "todayYmd": "${todayYmd}"
+                        },
+                        {
+                          "type": "DayRow",
+                          "d": "${LW.d4}",
+                          "todayYmd": "${todayYmd}"
+                        }
+                      ]
                     }
                   ]
                 }

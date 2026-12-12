@@ -144,17 +144,17 @@ const speech = (r) => r.outputSpeech.ssml;
   // Widget tap -> spoken week
   const tap = await invoke(rawRequest('Alexa.Presentation.APL.UserEvent', { arguments: ['openWeek'], source: {} }));
   assert.match(speech(tap), /Here's lunch for this week/);
+  assert.strictEqual(pushes.length, 2, 'tap re-pushes even though content is unchanged');
 
-  // Widget installed -> empty response, data pushed (new user so not deduped)
-  widget._reset();
+  // Widget installed -> empty response, data pushed even though identical content was just pushed
   const installed = await invoke(rawRequest('Alexa.DataStore.PackageManager.UsagesInstalled', {
     payload: { packageId: 'LunchWeek', packageVersion: '1.0.0', usages: [{ location: 'FAVORITE' }] },
   }));
   assert.ok(!installed.outputSpeech);
-  assert.strictEqual(pushes.length, 2, 'install triggers a push');
+  assert.strictEqual(pushes.length, 3, 'install triggers a push');
   const removed = await invoke(rawRequest('Alexa.DataStore.PackageManager.UsagesRemoved', { payload: { packageId: 'LunchWeek' } }));
   assert.ok(!removed.outputSpeech);
-  assert.strictEqual(pushes.length, 2, 'removal does not push');
+  assert.strictEqual(pushes.length, 3, 'removal does not push');
 
   // A failing DataStore push must not break the voice answer
   widget._reset();
