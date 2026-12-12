@@ -15,43 +15,30 @@
       "parameters": ["d", "todayYmd"],
       "items": [
         {
-          "type": "Frame",
-          "grow": 1,
+          "type": "Container",
+          "direction": "row",
+          "alignItems": "center",
           "width": "100%",
-          "borderRadius": "10dp",
-          "backgroundColor": "${d.ymd == todayYmd ? '#dcefef' : 'transparent'}",
-          "borderWidth": "${d.ymd == todayYmd ? 2 : 0}",
-          "borderColor": "#316e76",
+          "paddingTop": "3dp",
+          "paddingBottom": "3dp",
           "items": [
             {
-              "type": "Container",
-              "direction": "row",
-              "alignItems": "center",
-              "height": "100%",
-              "paddingLeft": "10dp",
-              "paddingRight": "10dp",
-              "items": [
-                {
-                  "type": "Container",
-                  "width": "52dp",
-                  "alignItems": "center",
-                  "items": [
-                    { "type": "Text", "text": "${d.day}", "fontSize": "15dp", "fontWeight": "700", "color": "#316e76", "letterSpacing": "1dp" },
-                    { "type": "Text", "text": "${d.date}", "fontSize": "22dp", "fontWeight": "700", "color": "#4a4646" }
-                  ]
-                },
-                {
-                  "type": "Text",
-                  "grow": 1,
-                  "shrink": 1,
-                  "paddingLeft": "10dp",
-                  "text": "${d.food}",
-                  "fontSize": "17dp",
-                  "color": "${d.noSchool ? '#8a8a8a' : '#222222'}",
-                  "fontStyle": "${d.noSchool ? 'italic' : 'normal'}",
-                  "maxLines": 3
-                }
-              ]
+              "type": "Text",
+              "width": "48dp",
+              "text": "${d.day}",
+              "fontSize": "15dp",
+              "fontWeight": "${d.ymd == todayYmd ? '900' : '700'}",
+              "color": "${d.ymd == todayYmd ? '#c0392b' : '#316e76'}"
+            },
+            {
+              "type": "Text",
+              "grow": 1,
+              "shrink": 1,
+              "text": "${d.food}",
+              "fontSize": "16dp",
+              "fontWeight": "${d.ymd == todayYmd ? '700' : 'normal'}",
+              "color": "${d.noSchool ? '#8a8a8a' : '#222222'}",
+              "maxLines": 1
             }
           ]
         }
@@ -76,46 +63,59 @@
           "type": "Container",
           "width": "100%",
           "height": "100%",
-          "backgroundColor": "white",
+          "padding": "12dp",
           "bind": [
             {
               "name": "todayYmd",
               "value": "${Time.year(localTime) * 10000 + (Time.month(localTime) + 1) * 100 + Time.date(localTime)}"
-            }
+            },
+            { "name": "hasWeek", "value": "${LW && LW.d0 ? true : false}" }
           ],
           "items": [
             {
-              "type": "Frame",
+              "type": "Container",
+              "direction": "row",
+              "alignItems": "center",
               "width": "100%",
-              "backgroundColor": "#316e76",
-              "paddingLeft": "14dp",
-              "paddingRight": "14dp",
-              "paddingTop": "10dp",
-              "paddingBottom": "10dp",
               "items": [
                 {
+                  "type": "Image",
+                  "source": "https://raw.githubusercontent.com/andywalz/LunchLinq/main/assets/widget-icon.png",
+                  "width": "${hasWeek ? '56dp' : '96dp'}",
+                  "height": "${hasWeek ? '56dp' : '96dp'}",
+                  "scale": "best-fit",
+                  "borderRadius": "12dp"
+                },
+                {
                   "type": "Container",
+                  "grow": 1,
+                  "shrink": 1,
+                  "paddingLeft": "12dp",
                   "items": [
-                    { "type": "Text", "text": "${LW ? LW.header : payload.fallback.header}", "color": "white", "fontSize": "22dp", "fontWeight": "700" },
-                    { "type": "Text", "text": "${LW ? LW.range : ''}", "color": "#d6eef0", "fontSize": "15dp" }
+                    {
+                      "type": "Text",
+                      "text": "School Lunch",
+                      "fontSize": "${hasWeek ? '22dp' : '28dp'}",
+                      "fontWeight": "800",
+                      "color": "#316e76",
+                      "maxLines": 1
+                    },
+                    {
+                      "type": "Text",
+                      "text": "${hasWeek ? LW.range : 'Tap to hear today’s lunch'}",
+                      "fontSize": "15dp",
+                      "color": "#4a4646",
+                      "maxLines": 2
+                    }
                   ]
                 }
               ]
             },
             {
-              "type": "Text",
-              "display": "${LW ? 'none' : 'normal'}",
-              "text": "${payload.fallback.sub}",
-              "padding": "16dp",
-              "fontSize": "18dp",
-              "color": "#4a4646"
-            },
-            {
               "type": "Container",
-              "display": "${LW ? 'normal' : 'none'}",
-              "grow": 1,
+              "display": "${hasWeek ? 'normal' : 'none'}",
               "width": "100%",
-              "padding": "6dp",
+              "paddingTop": "8dp",
               "items": [
                 { "type": "DayRow", "d": "${LW.d0}", "todayYmd": "${todayYmd}" },
                 { "type": "DayRow", "d": "${LW.d1}", "todayYmd": "${todayYmd}" },
