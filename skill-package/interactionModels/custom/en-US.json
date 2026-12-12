@@ -1,7 +1,7 @@
 {
   "interactionModel": {
     "languageModel": {
-      "invocationName": "school lunch",
+      "invocationName": "lunch link",
       "intents": [
         {
           "name": "GetMenuIntent",

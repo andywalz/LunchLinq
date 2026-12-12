@@ -1,16 +1,18 @@
-# School Lunch — Alexa skill
+# Lunch Linq — Alexa skill
 
 Ask an Echo what's for school lunch. Data comes from the district's public
 [LINQ Connect menu](https://linqconnect.com/public/menu/FEZ8UV?buildingId=625798a6-b6e6-ec11-8e22-dd79a2aded24).
 
-> "Alexa, open school lunch" → *"For lunch today, it's Deep Dish Cheese Pizza or Chicken Fajitas."*
+The skill shows as **Lunch Linq**; you say it as "lunch link", because Alexa's speech recognition hears the made-up spelling "linq" as "link".
+
+> "Alexa, open lunch link" → *"For lunch today, it's Deep Dish Cheese Pizza or Chicken Fajitas."*
 
 | Say | Gets you |
 |---|---|
-| Alexa, open school lunch | Today's lunch entrees (or the next school day's, on weekends/holidays) |
-| Alexa, ask school lunch what's for lunch tomorrow / on Monday | That day's entrees |
-| Alexa, ask school lunch what's for breakfast | Breakfast entrees |
-| Alexa, ask school lunch what's for lunch this week / next week | Mon–Fri entrees |
+| Alexa, open lunch link | Today's lunch entrees (or the next school day's, on weekends/holidays) |
+| Alexa, ask lunch link what's for lunch tomorrow / on Monday | That day's entrees |
+| Alexa, ask lunch link what's for breakfast | Breakfast entrees |
+| Alexa, ask lunch link what's for lunch this week / next week | Mon–Fri entrees |
 
 On an **Echo Show** it also shows a screen: the full day's menu (entrees big, then
 grain/fruit/veg/milk/etc. and the allergen-free alternate), or a Mon–Fri grid for the
@@ -35,7 +37,7 @@ How it works:
   affects the spoken answer.
 - The today highlight is worked out on the device, so it moves day to day without a
   new push. The week itself only changes when the skill runs. **To keep it fresh on
-  its own, add an Alexa Routine**: weekdays at 7:00 AM → *Skills* → "open school lunch"
+  its own, add an Alexa Routine**: weekdays at 7:00 AM → *Skills* → "open lunch link"
   (on the Echo Show). That also gives the kids the day's lunch at breakfast.
 
 Setup steps are under **Deploy → Echo Show widget** below.
@@ -152,7 +154,7 @@ The first run **creates the skill** in your developer console. If you already cl
 
 **Then, in the developer console → your skill:**
 
-- **Test** tab → set testing to **Development** → type "open school lunch".
+- **Test** tab → set testing to **Development** → type "open lunch link".
   Your Echo devices on that account can now use it too.
 
 **Echo Show widget** (optional, after the skill works):
@@ -163,7 +165,7 @@ The first run **creates the skill** in your developer console. If you already cl
    included in the Lambda upload).
 2. `ask deploy` again.
 3. On the Show: open the widget panel (or long-press the home screen) → **+** /
-   *Widget Gallery* → *Lunch This Week*. Say "Alexa, open school lunch" once to fill it.
+   *Widget Gallery* → *Lunch This Week*. Say "Alexa, open lunch link" once to fill it.
 
 **Optional: persistent cache.** Without a bucket, the monthly cache lives in Lambda
 memory and is rebuilt after cold starts (still only a handful of LINQ requests a

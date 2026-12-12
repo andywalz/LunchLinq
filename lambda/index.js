@@ -6,7 +6,7 @@ const widget = require('./widget');
 const menuDocument = require('./apl/menu.json');
 const weekDocument = require('./apl/week.json');
 
-const SKILL_NAME = 'School Lunch';
+const SKILL_NAME = 'Lunch Linq';
 const LOOK_AHEAD_DAYS = 10; // covers weekends + a typical holiday break
 
 // ---------- speech helpers ----------

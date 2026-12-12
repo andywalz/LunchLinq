@@ -1,6 +1,6 @@
 {
   "fallback": {
-    "header": "School Lunch",
-    "sub": "Say \"Alexa, open school lunch\" to load this week's menu"
+    "header": "Lunch Linq",
+    "sub": "Say \"Alexa, open lunch link\" to load this week's menu"
   }
 }

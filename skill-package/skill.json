@@ -3,13 +3,13 @@
     "publishingInformation": {
       "locales": {
         "en-US": {
-          "name": "School Lunch",
+          "name": "Lunch Linq",
           "summary": "Tells you what's on the school lunch menu.",
           "description": "Reads the main entrees from the LINQ Connect school menu, and shows the full menu on Echo Show.",
           "examplePhrases": [
-            "Alexa, open school lunch",
-            "Alexa, ask school lunch what's for lunch tomorrow",
-            "Alexa, ask school lunch what's for breakfast on Monday"
+            "Alexa, open lunch link",
+            "Alexa, ask lunch link what's for lunch tomorrow",
+            "Alexa, ask lunch link what's for breakfast on Monday"
           ],
           "keywords": [
             "school",
@@ -24,7 +24,7 @@
       "distributionCountries": [
         "US"
       ],
-      "testingInstructions": "Private family skill. Say 'open school lunch' or 'ask school lunch what's for lunch this week'. Menus come from the school's public LINQ Connect menu; days without school have no lunch.",
+      "testingInstructions": "Private family skill. Say 'open lunch link' or 'ask lunch link what's for lunch this week'. Menus come from the school's public LINQ Connect menu; days without school have no lunch.",
       "category": "EDUCATION_AND_REFERENCE"
     },
     "privacyAndCompliance": {

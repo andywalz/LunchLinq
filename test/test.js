@@ -164,8 +164,14 @@ const speech = (r) => r.outputSpeech.ssml;
   assert.match(speech(stillWorks), /Deep Dish Cheese Pizza/);
   widget._request = realReq;
 
-  // No credentials -> skipped quietly
+  // No credentials -> skipped quietly (hide a real lambda/secrets.json if one exists locally)
   delete process.env.LWA_CLIENT_ID;
+  try {
+    const secretsPath = require.resolve(path.join(lambdaDir, 'secrets.json'));
+    require.cache[secretsPath] = { id: secretsPath, filename: secretsPath, loaded: true, exports: {} };
+  } catch (e) {
+    /* no local secrets file */
+  }
   assert.strictEqual(await widget.refresh(envelope({ type: 'LaunchRequest' })), 'skipped');
 
   // TTL expiry + stale fallback
