@@ -55,6 +55,9 @@
             ]
           },
           {
+            "type": "ALEXA_DATA_STORE"
+          },
+          {
             "type": "ALEXA_EXTENSION",
             "autoInitializedExtensions": [],
             "requestedExtensions": [
