@@ -128,7 +128,7 @@ async function answerWeek(handlerInput, { meal = 'Lunch', mondayIso }) {
   const label = mondayIso === menu.mondayOf(today) ? 'this week' : `the week of ${longDate(mondayIso)}`;
   if (!days.length) return rb.speak(`I don't see any school ${mealWord} ${label}.`).getResponse();
 
-  const parts = days.map((d) => `${weekdayName(d.iso)}, ${d.entrees.length ? joinOr(d.entrees) : 'no main entree listed'}.`);
+  const parts = days.map((d) => `${weekdayName(d.iso)}: ${d.entrees.length ? joinOr(d.entrees) : 'no main entree listed'}.`);
   const speech = `Here's ${mealWord} for ${label}. <break time="300ms"/>${parts.join(' <break time="300ms"/>')}`;
 
   if (supportsApl(handlerInput)) {
@@ -152,7 +152,7 @@ async function answerWeek(handlerInput, { meal = 'Lunch', mondayIso }) {
   }
   return rb
     .speak(speech)
-    .withSimpleCard(`${SKILL_NAME} – ${label}`, days.map((d) => `${weekdayName(d.iso)}: ${d.entrees.join(' / ')}`).join('\n'))
+    .withSimpleCard(`${SKILL_NAME} – ${label}`, days.map((d) => `${weekdayName(d.iso)}: ${d.entrees.length ? d.entrees.join(', ') : 'no main entree listed'}`).join('\n'))
     .getResponse();
 }
 

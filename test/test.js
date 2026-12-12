@@ -102,7 +102,7 @@ const speech = (r) => r.outputSpeech.ssml;
   // Week via AMAZON.DATE week value and via GetWeekIntent
   const wk = await invoke(intent('GetMenuIntent', { meal: 'lunch', date: '2026-W50' }));
   console.log('Week (slot): ', speech(wk));
-  assert.match(speech(wk), /this week.*Friday, Deep Dish Cheese Pizza or Chicken Fajitas/);
+  assert.match(speech(wk), /this week.*Friday: Deep Dish Cheese Pizza or Chicken Fajitas/);
   const wk2 = await invoke(intent('GetWeekIntent'));
   assert.strictEqual(speech(wk2), speech(wk));
   const days = wk2.directives[0].datasources.week.days;
