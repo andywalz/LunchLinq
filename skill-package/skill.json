@@ -34,7 +34,9 @@
       "isExportCompliant": true,
       "containsAds": false,
       "locales": {
-        "en-US": {}
+        "en-US": {
+          "privacyPolicyUrl": "https://andywalz.github.io/LunchLinq/privacy.html"
+        }
       }
     },
     "apis": {
